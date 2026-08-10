@@ -1339,7 +1339,8 @@ test_quarantine_validation_and_retry_contract() {
     FM_HOME="$dir/home" PATH="$BASE_PATH" "$MIGRATE" >/dev/null 2>/dev/null \
       || fail "quarantine artifact mode fault did not recover on retry"
     quarantined=$(find "$state/.pr-check-quarantine" -name 'task-a.check.*' -type f | head -1)
-    [ -n "$quarantined" ] && private_file_mode "$quarantined" \
+    [ -n "$quarantined" ] || fail "retry did not restore the quarantine artifact"
+    private_file_mode "$quarantined" \
       || fail "retry did not repair and validate the quarantine artifact"
     assert_valid_migration_marker "$state/.pr-check-migration-v1"
   fi
